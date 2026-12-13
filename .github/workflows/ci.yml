@@ -20,5 +20,14 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      # Simulated transient outage of the package mirror: attempt 1 of each run fails, re-runs pass.
+      - name: Warm dependency cache
+        run: |
+          if [ "$GITHUB_RUN_ATTEMPT" = "1" ]; then
+            echo "curl: (6) Could not resolve host: mirror.internal.example"
+            exit 6
+          fi
+          echo "dependency cache warmed"
+
       - name: Run tests
         run: python -m pytest -q --tb=short
